@@ -138,17 +138,17 @@ function getWeekNumberInCycle(artMonday: Date): number {
   return Math.floor(diff / (7 * 24 * 60 * 60 * 1000)) + 1
 }
 
-function generateTitle(type: "weekly" | "monthly", start: Date, end: Date): string {
+function generateTitle(type: "weekly" | "monthly", start: Date, end: Date, weekNum?: number): string {
   if (type === "weekly") {
     const s = utcToARTDate(start)
     const e = utcToARTDate(end)
-    const weekNum = getWeekNumberInCycle(s)
+    const num = weekNum ?? getWeekNumberInCycle(s)
     // Usar el mes calendario del lunes (no el ciclo de facturación)
     const monthName = MONTHS_ES[s.getUTCMonth()]
     const monthYear = s.getUTCFullYear()
     // El período va de lunes a lunes: mostrar el lunes siguiente al domingo de cierre
     const nextMonday = new Date(Date.UTC(e.getUTCFullYear(), e.getUTCMonth(), e.getUTCDate() + 1))
-    return `SEMANA ${weekNum} · DEL ${pad2(s.getUTCDate())}/${pad2(s.getUTCMonth() + 1)} AL ${pad2(nextMonday.getUTCDate())}/${pad2(nextMonday.getUTCMonth() + 1)} · ${monthName} ${monthYear}`
+    return `SEMANA ${num} · DEL ${pad2(s.getUTCDate())}/${pad2(s.getUTCMonth() + 1)} AL ${pad2(nextMonday.getUTCDate())}/${pad2(nextMonday.getUTCMonth() + 1)} · ${monthName} ${monthYear}`
   } else {
     const s = utcToARTDate(start)
     return `INFORME MENSUAL · ${MONTHS_ES[s.getUTCMonth()]} ${s.getUTCFullYear()}`
@@ -237,7 +237,10 @@ export async function computeReportData(
   const totalNotes = rows.reduce((s, r) => s + r.periodCount, 0)
   const activeCollaborators = rows.length
   const totalPortadas = rows.reduce((s, r) => s + r.portadas, 0)
-  const title = generateTitle(type, periodStart, periodEnd)
+  const weekNum = type === "weekly"
+    ? (await prisma.collaboratorReport.count({ where: { type: "weekly" } })) + 1
+    : undefined
+  const title = generateTitle(type, periodStart, periodEnd, weekNum)
 
   // Notas del staff (ADMIN) en el período
   const adminCount = await prisma.article.count({
