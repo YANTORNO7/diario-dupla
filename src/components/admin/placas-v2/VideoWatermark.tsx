@@ -235,7 +235,9 @@ export default function VideoWatermark() {
 
   // ── Load video ───────────────────────────────────────────────────────────
   function loadVideo(file: File) {
-    if (!file.type.startsWith("video/")) {
+    const videoExts = /\.(mp4|mov|avi|mkv|webm|m4v|wmv|flv|3gp|ogv|ts|mts|m2ts|mxf|asf|rm|rmvb|vob|divx|xvid)$/i
+    const isVideo = file.type.startsWith("video/") || videoExts.test(file.name)
+    if (!isVideo) {
       setVideoInfo("Ese archivo no es un video.")
       return
     }
@@ -436,7 +438,7 @@ export default function VideoWatermark() {
               <span style={{ ...mainBtnSt(false), display: "block", textAlign: "center" }}>Elegir video</span>
               <input
                 type="file"
-                accept="video/*"
+                accept="video/*,.mp4,.mov,.avi,.mkv,.webm,.m4v,.wmv,.flv,.3gp,.ts,.mts"
                 style={{ position: "absolute", inset: 0, opacity: 0, cursor: "pointer" }}
                 onChange={e => { const f = e.target.files?.[0]; if (f) loadVideo(f) }}
               />
