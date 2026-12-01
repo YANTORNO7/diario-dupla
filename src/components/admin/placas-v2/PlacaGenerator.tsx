@@ -3,6 +3,7 @@ import { useState, useCallback, useEffect, useRef } from "react"
 import { useSearchParams } from "next/navigation"
 import { toPng } from "html-to-image"
 import EscudoLibrary from "./EscudoLibrary"
+import VideoWatermark from "./VideoWatermark"
 import {
   defaultGol, defaultResultado, defaultEntretiempo, defaultExpulsion,
   defaultFrase, defaultPrevia, defaultNoticia, defaultFormacion,
@@ -1477,6 +1478,7 @@ export default function PlacaGenerator() {
   const searchParams = useSearchParams()
   const golId = searchParams.get('golId')
 
+  const [section, setSection] = useState<"placas" | "video">("placas")
   const [templateId, setTemplateId] = useState<TemplateId>('01')
   const [stateMap, setStateMap] = useState<Partial<Record<TemplateId, unknown>>>({
     '01': defaultGol(),
@@ -1747,90 +1749,112 @@ export default function PlacaGenerator() {
         </div>
       )}
 
-      {/* Template selector — pl-14 on mobile clears the fixed hamburger menu button */}
-      <div className="bg-white border-b pl-14 md:pl-4 pr-4 py-1.5 flex gap-1 overflow-x-auto">
-        {TEMPLATE_LIST.map(t => (
-          <button
-            key={t.id}
-            onClick={() => setTemplate(t.id)}
-            className={`flex-shrink-0 flex flex-col items-center gap-0.5 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors ${templateId === t.id ? 'bg-[#0B1631] text-white' : 'hover:bg-gray-100 text-gray-600'}`}
-          >
-            <span className="text-base leading-none">{t.emoji}</span>
-            <span className="whitespace-nowrap">{t.label}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="flex gap-2 md:gap-4 md:p-4 pb-20 md:pb-0">
-        {/* Form panel — left column, scrollable */}
-        <div className="basis-[58%] shrink-0 md:basis-auto md:w-96 md:flex-none bg-white md:rounded-xl md:shadow-sm md:border overflow-y-auto max-h-[calc(100vh-108px)] md:max-h-[calc(100vh-160px)]">
-          <div className="p-3 md:p-4 space-y-3 md:space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-bold text-xs md:text-sm">{currentTpl.emoji} {currentTpl.label}</h2>
-              <button
-                onClick={handleExport}
-                disabled={exporting}
-                className="hidden md:block px-4 py-1.5 bg-[#F2B632] text-[#0B1631] font-bold text-sm rounded-lg hover:bg-yellow-400 disabled:opacity-50 transition-colors"
-              >
-                {exporting ? 'Exportando…' : 'Descargar PNG'}
-              </button>
-            </div>
-            {renderForm()}
-          </div>
-        </div>
-
-        {/* Preview panel — right column, sticky */}
-        <div
-          ref={previewContainerRef}
-          className="flex-1 min-w-0 flex flex-col items-center gap-2 p-2 md:gap-3 md:p-4 sticky top-0 self-start overflow-x-hidden"
-        >
-          <p className="hidden md:block text-xs text-gray-400">{w}×{h}px — vista previa</p>
-          <div
-            style={{
-              width: Math.round(w * previewScale),
-              height: Math.round(h * previewScale),
-              overflow: 'hidden',
-              position: 'relative',
-              borderRadius: 6,
-              boxShadow: '0 2px 12px rgba(0,0,0,0.2)',
-              flexShrink: 0,
-            }}
-          >
-            <iframe
-              key={previewKey}
-              srcDoc={html}
-              style={{
-                width: w,
-                height: h,
-                border: 'none',
-                transform: `scale(${previewScale})`,
-                transformOrigin: 'top left',
-                position: 'absolute',
-                top: 0,
-                left: 0,
-              }}
-              title="Vista previa"
-            />
-          </div>
-          <button
-            onClick={() => setPreviewKey(k => k + 1)}
-            className="hidden md:block text-xs text-gray-400 hover:text-gray-600"
-          >
-            Refrescar
-          </button>
-        </div>
-      </div>
-
-      {/* Sticky download button — mobile only */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 p-3 bg-white border-t shadow-lg z-30">
+      {/* Section tabs */}
+      <div className="bg-[#0B1631] pl-14 md:pl-4 pr-4 py-1 flex gap-1">
         <button
-          onClick={handleExport}
-          disabled={exporting}
-          className="w-full py-3 bg-[#F2B632] text-[#0B1631] font-bold text-base rounded-xl hover:bg-yellow-400 disabled:opacity-50 transition-colors"
+          onClick={() => setSection("placas")}
+          className={`flex-shrink-0 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${section === "placas" ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
         >
-          {exporting ? 'Exportando…' : 'Descargar PNG'}
+          🖼️ Placas
+        </button>
+        <button
+          onClick={() => setSection("video")}
+          className={`flex-shrink-0 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${section === "video" ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
+        >
+          🎬 Marca de agua video
         </button>
       </div>
+
+      {section === "video" ? (
+        <VideoWatermark />
+      ) : (
+        <>
+          {/* Template selector — pl-14 on mobile clears the fixed hamburger menu button */}
+          <div className="bg-white border-b pl-14 md:pl-4 pr-4 py-1.5 flex gap-1 overflow-x-auto">
+            {TEMPLATE_LIST.map(t => (
+              <button
+                key={t.id}
+                onClick={() => setTemplate(t.id)}
+                className={`flex-shrink-0 flex flex-col items-center gap-0.5 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors ${templateId === t.id ? 'bg-[#0B1631] text-white' : 'hover:bg-gray-100 text-gray-600'}`}
+              >
+                <span className="text-base leading-none">{t.emoji}</span>
+                <span className="whitespace-nowrap">{t.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="flex gap-2 md:gap-4 md:p-4 pb-20 md:pb-0">
+            {/* Form panel — left column, scrollable */}
+            <div className="basis-[58%] shrink-0 md:basis-auto md:w-96 md:flex-none bg-white md:rounded-xl md:shadow-sm md:border overflow-y-auto max-h-[calc(100vh-108px)] md:max-h-[calc(100vh-160px)]">
+              <div className="p-3 md:p-4 space-y-3 md:space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-bold text-xs md:text-sm">{currentTpl.emoji} {currentTpl.label}</h2>
+                  <button
+                    onClick={handleExport}
+                    disabled={exporting}
+                    className="hidden md:block px-4 py-1.5 bg-[#F2B632] text-[#0B1631] font-bold text-sm rounded-lg hover:bg-yellow-400 disabled:opacity-50 transition-colors"
+                  >
+                    {exporting ? 'Exportando…' : 'Descargar PNG'}
+                  </button>
+                </div>
+                {renderForm()}
+              </div>
+            </div>
+
+            {/* Preview panel — right column, sticky */}
+            <div
+              ref={previewContainerRef}
+              className="flex-1 min-w-0 flex flex-col items-center gap-2 p-2 md:gap-3 md:p-4 sticky top-0 self-start overflow-x-hidden"
+            >
+              <p className="hidden md:block text-xs text-gray-400">{w}×{h}px — vista previa</p>
+              <div
+                style={{
+                  width: Math.round(w * previewScale),
+                  height: Math.round(h * previewScale),
+                  overflow: 'hidden',
+                  position: 'relative',
+                  borderRadius: 6,
+                  boxShadow: '0 2px 12px rgba(0,0,0,0.2)',
+                  flexShrink: 0,
+                }}
+              >
+                <iframe
+                  key={previewKey}
+                  srcDoc={html}
+                  style={{
+                    width: w,
+                    height: h,
+                    border: 'none',
+                    transform: `scale(${previewScale})`,
+                    transformOrigin: 'top left',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                  }}
+                  title="Vista previa"
+                />
+              </div>
+              <button
+                onClick={() => setPreviewKey(k => k + 1)}
+                className="hidden md:block text-xs text-gray-400 hover:text-gray-600"
+              >
+                Refrescar
+              </button>
+            </div>
+          </div>
+
+          {/* Sticky download button — mobile only */}
+          <div className="md:hidden fixed bottom-0 left-0 right-0 p-3 bg-white border-t shadow-lg z-30">
+            <button
+              onClick={handleExport}
+              disabled={exporting}
+              className="w-full py-3 bg-[#F2B632] text-[#0B1631] font-bold text-base rounded-xl hover:bg-yellow-400 disabled:opacity-50 transition-colors"
+            >
+              {exporting ? 'Exportando…' : 'Descargar PNG'}
+            </button>
+          </div>
+        </>
+      )}
     </div>
   )
 }
