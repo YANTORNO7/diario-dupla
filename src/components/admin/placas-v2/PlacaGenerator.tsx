@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation"
 import { toPng } from "html-to-image"
 import EscudoLibrary from "./EscudoLibrary"
 import VideoWatermark from "./VideoWatermark"
+import FotoNoticiaPlaca from "./FotoNoticia"
 import {
   defaultGol, defaultResultado, defaultEntretiempo, defaultExpulsion,
   defaultFrase, defaultPrevia, defaultNoticia, defaultFormacion,
@@ -1478,7 +1479,7 @@ export default function PlacaGenerator() {
   const searchParams = useSearchParams()
   const golId = searchParams.get('golId')
 
-  const [section, setSection] = useState<"placas" | "video">("placas")
+  const [section, setSection] = useState<"placas" | "foto-noticia" | "video">("placas")
   const [templateId, setTemplateId] = useState<TemplateId>('01')
   const [stateMap, setStateMap] = useState<Partial<Record<TemplateId, unknown>>>({
     '01': defaultGol(),
@@ -1758,6 +1759,12 @@ export default function PlacaGenerator() {
           🖼️ Placas
         </button>
         <button
+          onClick={() => setSection("foto-noticia")}
+          className={`flex-shrink-0 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${section === "foto-noticia" ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
+        >
+          🗞️ Foto noticia
+        </button>
+        <button
           onClick={() => setSection("video")}
           className={`flex-shrink-0 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${section === "video" ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
         >
@@ -1765,7 +1772,9 @@ export default function PlacaGenerator() {
         </button>
       </div>
 
-      {section === "video" ? (
+      {section === "foto-noticia" ? (
+        <FotoNoticiaPlaca />
+      ) : section === "video" ? (
         <VideoWatermark />
       ) : (
         <>
