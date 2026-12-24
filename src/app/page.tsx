@@ -99,8 +99,16 @@ export default async function HomePage() {
       width: 512,
       height: 512,
     },
+    foundingDate: "2026-10-10",
+    founder: {
+      "@type": "Person",
+      name: "Bart Yantorno",
+      jobTitle: "Fundador y director",
+    },
     sameAs: [
       "https://www.instagram.com/diariodupla",
+      "https://www.tiktok.com/@diario.dupla",
+      "https://www.youtube.com/@DuplaProducciones",
     ],
     description: "El diario del fútbol argentino y brasileño, y de los deportes que nos unen",
   })
@@ -194,7 +202,7 @@ export default async function HomePage() {
           ))}
         </div>
       </main>
-      <Footer sections={navSections} />
+      <Footer sections={navSections} showFoundingLine />
     </>
   )
 }

@@ -4,9 +4,10 @@ import type { SectionNav } from "@/lib/sections"
 
 type Props = {
   sections?: SectionNav[]
+  showFoundingLine?: boolean
 }
 
-export default function Footer({ sections }: Props) {
+export default function Footer({ sections, showFoundingLine }: Props) {
   return (
     <footer className="bg-[#111111] text-white mt-12">
       <div className="max-w-6xl mx-auto px-4 py-10">
@@ -43,6 +44,11 @@ export default function Footer({ sections }: Props) {
           <p className="text-gray-500 text-xs font-cuerpo">
             &copy; {new Date().getFullYear()} Diario Dupla. Todos los derechos reservados.
           </p>
+          {showFoundingLine && (
+            <p className="text-gray-600 text-xs font-cuerpo mt-1">
+              Diario Dupla &middot; Fundado el 10 de octubre de 2026 por Bart Yantorno, fundador y director.
+            </p>
+          )}
         </div>
       </div>
     </footer>
